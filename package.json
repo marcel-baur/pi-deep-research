@@ -1,0 +1,25 @@
+{
+  "name": "pi-deep-research",
+  "version": "1.0.0",
+  "description": "Evidence-led deep research skill for Pi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcel-baur/pi-deep-research.git"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-skill",
+    "research"
+  ],
+  "files": [
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  }
+}
