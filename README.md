@@ -4,8 +4,9 @@ A Pi Agent Skill for evidence-led research with a durable project-local source v
 
 ## What it does
 
-- Runs in Pi as `/skill:pi-deep-research <question>`
+- Runs explicitly in Pi as `/skill:pi-deep-research <question>`
 - Creates a portable `research/` vault in the project being researched
+- Uses an optional root-level `PROJECT_SUMMARY.md` as baseline project context for research planning and report tailoring
 - Saves captured source text with URL, publisher, date, type, retrieval time, and provenance
 - Guides an evidence ledger, coverage matrix, contradiction analysis, and cited report
 - Includes a dependency-free Python helper to initialize, store sources, inspect status, and lint citations
@@ -32,7 +33,9 @@ pi install "$(pwd)"
 /skill:pi-deep-research What are the trade-offs of …?
 ```
 
-The skill stores research artifacts in the current project's `research/` directory. Run the included helper directly when useful:
+The skill stores research artifacts in the project root's `research/` directory. It only runs when explicitly invoked; a `PROJECT_SUMMARY.md` does not affect other Pi tasks in the project. When the skill runs and the project root contains `PROJECT_SUMMARY.md`, it reads it as project-supplied baseline context—for example, the product, domain, audience, goals, terminology, or constraints. It guides research and writing but is not external evidence and is not cited. The vault records only its path and SHA-256 hash, not its contents.
+
+Run the included helper directly when useful:
 
 ```bash
 python3 skills/pi-deep-research/scripts/research_vault.py status

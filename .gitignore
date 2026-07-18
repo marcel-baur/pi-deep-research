@@ -22,3 +22,6 @@ research/
 .DS_Store
 .vscode/
 .idea/
+
+# Agent skills
+.pi/

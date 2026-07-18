@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -32,10 +33,24 @@ def ensure_vault() -> None:
         directory.mkdir(parents=True, exist_ok=True)
 
 
+def project_summary() -> dict[str, str] | None:
+    """Return non-sensitive provenance for optional project context."""
+    path = Path("PROJECT_SUMMARY.md")
+    if not path.is_file():
+        return None
+    return {
+        "path": path.as_posix(),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+    }
+
+
 def command_init(args: argparse.Namespace) -> None:
     ensure_vault()
     state = ROOT / "state.json"
     payload = {"query": args.query, "mode": args.mode, "created_at": now()}
+    summary = project_summary()
+    if summary:
+        payload["project_summary"] = summary
     if state.exists():
         existing = json.loads(state.read_text())
         if existing.get("query") != args.query:
@@ -43,11 +58,20 @@ def command_init(args: argparse.Namespace) -> None:
         print("Vault already initialized:", ROOT)
         return
     state.write_text(json.dumps(payload, indent=2) + "\n")
+    context = ""
+    if summary:
+        context = (
+            "\n## Project context\n\n"
+            f"- Loaded: `{summary['path']}`\n"
+            f"- SHA-256: `{summary['sha256']}`\n"
+            "- This file is project-supplied context, not independently verified evidence.\n"
+        )
     (ROOT / "query.md").write_text(
         "# Canonical research question\n\n"
         f"> {args.query}\n\n"
         f"- Mode: {args.mode}\n- Created: {payload['created_at']}\n"
         "- Do not rewrite the quoted question; record scope assumptions in `notes/coverage.md`.\n"
+        f"{context}"
     )
     print("Initialized", ROOT)
 
@@ -109,6 +133,11 @@ def command_status(_: argparse.Namespace) -> None:
     print(f"Vault: {ROOT.resolve()}")
     print(f"Mode: {state.get('mode', 'unknown')}")
     print(f"Question: {state.get('query', 'unknown')}")
+    summary = state.get("project_summary")
+    if summary:
+        print(f"Project context: {summary.get('path', 'PROJECT_SUMMARY.md')} ({summary.get('sha256', 'unknown')})")
+    else:
+        print("Project context: none")
     print(f"Sources: {len(source_ids())}; notes: {len(list((ROOT / 'notes').glob('*.md')))}; reports: {len(reports)}")
 
 

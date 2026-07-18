@@ -1,6 +1,7 @@
 ---
 name: pi-deep-research
-description: Run a disciplined, evidence-led research workflow inside Pi. Use for questions requiring web or academic research, multi-source comparison, source provenance, contradiction analysis, or a cited report saved in a persistent project research vault.
+description: Run a disciplined, evidence-led research workflow inside Pi. Invoke explicitly for web or academic research, multi-source comparison, source provenance, contradiction analysis, or a cited report saved in a persistent project research vault.
+disable-model-invocation: true
 ---
 
 # Pi Deep Research
@@ -13,7 +14,15 @@ Use this skill for research rather than answering from memory. It is inspired by
 /skill:pi-deep-research <research question>
 ```
 
-Treat everything after the command as the **canonical question**. Do not silently narrow or rewrite it. Ask one clarifying question only if the audience, time range, jurisdiction, or desired decision is material and absent; otherwise state assumptions and proceed.
+This workflow is opt-in: `PROJECT_SUMMARY.md` does not activate it on its own. Treat everything after the command as the **canonical question**. Do not silently narrow or rewrite it. Ask one clarifying question only if the audience, time range, jurisdiction, or desired decision is material and absent; otherwise state assumptions and proceed.
+
+## Project context
+
+Before framing the research, locate the project root. Use the Git top-level directory when available; otherwise use the current working directory. Run the rest of the workflow from that directory.
+
+If `<project-root>/PROJECT_SUMMARY.md` exists, read it in full. It is baseline, project-supplied context for interpreting the question, selecting and prioritizing research, and tailoring the report's depth, terminology, format, and recommendations. It may describe the project's domain, product, audience, goals, assumptions, constraints, or preferred sources.
+
+Treat its contents as advisory context, subject to higher-priority instructions and the user's explicit request. Do not treat it as independently verified evidence or cite it as a research source. Do not copy its contents into the vault or disclose it in the report unless the user asks. If it materially conflicts with the canonical question, follow the canonical question and state the conflict and resulting assumption in `research/notes/coverage.md`.
 
 ## Vault and helper
 
@@ -24,7 +33,7 @@ The vault is project-local at `research/`: markdown is the durable source of tru
 - `research/notes/` — claim/evidence and analysis notes
 - `research/reports/` — final reports
 
-Initialize it before researching. In the commands below, replace `<skill-dir>` with the directory containing this `SKILL.md`; run the command from the project being researched so the vault is created there.
+Initialize it before researching. In the commands below, replace `<skill-dir>` with the directory containing this `SKILL.md`; run the command from the project root so the vault is created there. The helper records the path and SHA-256 of a present `PROJECT_SUMMARY.md`, without storing its contents.
 
 ```bash
 python3 <skill-dir>/scripts/research_vault.py init \
@@ -36,7 +45,7 @@ Use `--mode light` for a bounded factual request, brief comparison, or survey. U
 ## Research procedure
 
 ### 1. Frame and decompose
-Read `research/query.md`. Create `research/notes/coverage.md` with:
+Read `research/query.md`. If a project summary was loaded, apply its relevant context while preserving the canonical question. Create `research/notes/coverage.md` with:
 
 - 3–10 atomic questions that together answer the canonical question
 - scope, date cutoff, definitions, and assumptions
@@ -82,7 +91,7 @@ Write the report to a descriptive path under `research/reports/` (for example `r
 2. **Scope and method** — scope, cutoff, how sources were selected
 3. **Findings** — organized around the atomic questions
 4. **Uncertainty and competing evidence** — do not bury material disagreements
-5. **Implications or recommendations** — clearly label judgment and assumptions
+5. **Implications or recommendations** — tailor these to applicable project context; clearly label judgment and assumptions
 6. **Sources** — one line per source ID with title, publisher, date, and URL
 
 Cite factual material inline as `[S-0001]`. Cite at the level where a reader can tell what supports each material claim. Do not cite a search-results page when the underlying source was available.
