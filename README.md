@@ -16,7 +16,7 @@ A Pi Agent Skill for evidence-led research with a durable project-local source v
 Install the tagged Git package globally:
 
 ```bash
-pi install git:github.com/marcel-baur/pi-deep-research@v1.0.0
+pi install git:github.com/marcel-baur/pi-deep-research@v2.0.0
 ```
 
 Use the latest published tag in place of `v1.0.0`. Add `-l` to install it for only the current project. Restart Pi or run `/reload` after installation.
