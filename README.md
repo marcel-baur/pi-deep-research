@@ -1,6 +1,6 @@
 # Pi Deep Research
 
-A Pi [Agent Skill](https://agentskills.io/specification) for evidence-led research with a durable project-local source vault. It is inspired by Hyperresearch's useful core ideas: preserve the exact research question, retain source provenance, seek disconfirming evidence, and audit report citations.
+A Pi Agent Skill for evidence-led research with a durable project-local source vault. It is inspired by Hyperresearch's useful core ideas: preserve the exact research question, retain source provenance, seek disconfirming evidence, and audit report citations.
 
 ## What it does
 
